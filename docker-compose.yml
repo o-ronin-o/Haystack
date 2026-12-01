@@ -1,0 +1,117 @@
+version: "3.9"
+
+networks:
+  haystack_net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  store1_data:
+  store2_data:
+
+services:
+  # ---------------- Postgres (Directory DB) ----------------
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    networks: [haystack_net]
+    environment:
+      POSTGRES_USER: haystack
+      POSTGRES_PASSWORD: haystack
+      POSTGRES_DB: haystack
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./directory/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U haystack -d haystack"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # ---------------- Redis (Cache) ----------------
+  cache1:
+    image: redis:7
+    container_name: cache1
+    networks: [haystack_net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # ---------------- Directory (Metadata API) ----------------
+  directory:
+    build: ./directory
+    container_name: directory
+    networks: [haystack_net]
+    environment:
+      DIRECTORY_DSN: "host=postgres port=5432 dbname=haystack user=haystack password=haystack"
+      DIRECTORY_PORT: "8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8002/healthz\", timeout=2)' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ---------------- Store 1 ----------------
+  store1:
+    build: ./store
+    container_name: store1
+    networks: [haystack_net]
+    environment:
+      HAYSTACK_VOLUME: "/data/vol.hay"
+      HAYSTACK_PORT: "8001"
+    volumes:
+      - store1_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8001/healthz\", timeout=2)' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ---------------- Store 2 ----------------
+  store2:
+    build: ./store
+    container_name: store2
+    networks: [haystack_net]
+    environment:
+      HAYSTACK_VOLUME: "/data/vol.hay"
+      HAYSTACK_PORT: "8003"
+    volumes:
+      - store2_data:/data
+    command: ["python3", "server.py", "--volume", "/data/vol.hay", "--port", "8003"]
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8003/healthz\", timeout=2)' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ---------------- Front End (orchestrator) ----------------
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    networks: [haystack_net]
+    environment:
+      FRONTEND_PORT: "8080"
+      DIRECTORY_URL: "http://directory:8002"
+      STORES: "store1@http://store1:8001,store2@http://store2:8003"
+      REDIS_URL: "redis://cache1:6379/0"
+    ports:
+      - "8080:8080"
+    depends_on:
+      directory:
+        condition: service_healthy
+      store1:
+        condition: service_healthy
+      store2:
+        condition: service_healthy
+      cache1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8080/healthz\", timeout=3)' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30

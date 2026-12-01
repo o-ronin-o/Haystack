@@ -1,0 +1,18 @@
+{
+    // Core switch: disable the autocomplete suggestion list popup
+    "editor.quickSuggestions": {
+        "other": false,
+        "comments": false,
+        "strings": false
+    },
+    // Disable suggestions triggered by special characters (like "." or "(")
+    "editor.suggestOnTriggerCharacters": false,
+    // Disable Tab key to accept suggestions
+    "editor.tabCompletion": "off",
+    // Disable Enter key to accept suggestions (only insert newline)
+    "editor.acceptSuggestionOnEnter": "off",
+    // Disable space/symbol to automatically commit suggestions
+    "editor.acceptSuggestionOnCommitCharacter": false,
+    // If Copilot is installed, also disable its inline suggestions
+    "editor.inlineSuggest.enabled": false
+}

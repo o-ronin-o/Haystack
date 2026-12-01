@@ -1,0 +1,87 @@
+# ==============================================================================
+# Haystack Object Store - .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Python
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# PyCharm / VS Code
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# ------------------------------------------------------------------------------
+# Mac / OS specific
+# ------------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ------------------------------------------------------------------------------
+# Docker & Data
+# ------------------------------------------------------------------------------
+# Local test data volumes (we use named docker volumes, but just in case)
+data/
+*.hay
+*.log
+
+# Local Postgres data if mapped to a folder
+pg_data/
+
+# ------------------------------------------------------------------------------
+# Test Artifacts & Outputs
+# ------------------------------------------------------------------------------
+# Temporary images generated during testing
+*.webp
+*.jpg
+*.jpeg
+*.png
+!docs/*.png
+
+# Test results and JSON outputs
+result.json
+/tmp/
+
+# ------------------------------------------------------------------------------
+# Node (if you ever add frontend tooling)
+# ------------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
