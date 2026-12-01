@@ -1,5 +1,3 @@
-<div align="center">
-
 # 🪡 Haystack Object Store
 
 **A highly available, replicated, and cached photo object store inspired by Facebook's Haystack paper.**
@@ -10,7 +8,7 @@
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D.svg)](https://redis.io)
 [![Tests](https://img.shields.io/badge/Tests-11%2F11%20Passing-success.svg)]()
 
-</div>
+
 
 ## 📖 Overview
 
